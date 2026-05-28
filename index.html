@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>亀亀神社 - スマホで参拝・亀の楽園</title>
+    <meta name="description" content="長寿と守護の「亀亀神社」スマホ特化アプリ。お賽銭をフリックし、スマホを振っておみくじを引き、亀を着せ替えて神池で遊びましょう。">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Control double tap zoom on mobile -->
+    <style>
+        body {
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Animation -->
+    <div id="loader" class="loader-container">
+        <div class="loader-content">
+            <svg class="turtle-loader" viewBox="0 0 100 100" width="80" height="80">
+                <path d="M50 15 C55 15 58 25 58 30 C58 35 55 40 50 40 C45 40 42 35 42 30 C42 25 45 15 50 15 Z" fill="#2d6a4f" />
+                <path d="M30 40 C20 40 15 48 18 53 C21 58 30 52 35 48 Z" fill="#2d6a4f" />
+                <path d="M70 40 C80 40 85 48 82 53 C79 58 70 52 65 48 Z" fill="#2d6a4f" />
+                <path d="M32 75 C22 78 18 85 22 89 C26 93 35 83 38 78 Z" fill="#2d6a4f" />
+                <path d="M68 75 C78 78 82 85 78 89 C74 93 65 83 62 78 Z" fill="#2d6a4f" />
+                <path d="M50 82 C50 85 48 95 50 97 C52 95 50 85 50 82 Z" stroke="#2d6a4f" stroke-width="3" fill="none" />
+                <path d="M50 33 C68 33 80 48 80 63 C80 78 68 83 50 83 C32 83 20 78 20 63 C20 48 32 33 50 33 Z" fill="#1b4332" />
+                <polygon points="50,43 57,48 57,58 50,63 43,58 43,48" fill="none" stroke="#d4af37" stroke-width="1.5" />
+                <polygon points="50,63 57,68 57,78 50,83 43,78 43,68" fill="none" stroke="#d4af37" stroke-width="1.5" />
+            </svg>
+            <p class="loader-text">神池の亀たちが呼んでいます...</p>
+        </div>
+    </div>
+
+    <!-- App Header / Status Bar -->
+    <header class="app-header">
+        <div class="header-logo">
+            <span class="header-turtle-emoji">🐢</span>
+            <h1>亀亀神社</h1>
+        </div>
+        <div class="header-status">
+            <!-- Sensor Enable Button (Required for iOS Safari Motion permission) -->
+            <button class="btn-sensor-enable" id="btn-sensor-request" title="ジャイロ・振動センサーを有効化">
+                🔌 センサー
+            </button>
+            <div class="status-item" id="wallet-display">
+                <svg class="icon-coin-small" viewBox="0 0 100 100" width="18" height="18">
+                    <circle cx="50" cy="50" r="40" fill="url(#gold-grad-small)"/>
+                    <rect x="35" y="35" width="30" height="30" rx="5" fill="none" stroke="#5c3d2e" stroke-width="8"/>
+                    <defs>
+                        <linearGradient id="gold-grad-small" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ffd700" />
+                            <stop offset="100%" stop-color="#d4af37" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span id="player-coins">30</span>
+            </div>
+            <div class="status-item title-badge" id="player-title">
+                新参の亀友
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Views Container (SPA) -->
+    <main class="views-wrapper">
+        <div class="views-slider" id="views-slider">
+            
+            <!-- VIEW 1: HOME/ABOUT (ご由緒) -->
+            <section class="view-panel active" id="view-about">
+                <div class="view-scroll-content">
+                    <div class="hero-card">
+                        <div class="hero-overlay" style="background-image: linear-gradient(to bottom, rgba(8,28,21,0.3), rgba(8,28,21,0.9)), url('assets/shrine_main.png');">
+                            <div class="hero-inner">
+                                <span class="shrine-badge">長寿招福の社</span>
+                                <h2>亀亀神社</h2>
+                                <p class="shrine-desc">一歩ずつ、確実に。亀たちがあなたの歩みを守護する安らぎの聖地。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="content-padding">
+                        <div class="card-japanese">
+                            <h3>万年を生きる神の使い</h3>
+                            <p>当神社は、古来より四方を守護する神獣「玄武（げんぶ）」を祀り、不老長寿と災厄除けの信仰を集めてまいりました。亀は地道に歩みを進める姿から、人生の「心願成就」のシンボルでもあります。</p>
+                        </div>
+                        
+                        <div class="badge-gallery">
+                            <div class="mini-feature">
+                                <span class="mini-icon">🐢</span>
+                                <h4>長寿健康</h4>
+                            </div>
+                            <div class="mini-feature">
+                                <span class="mini-icon">🔑</span>
+                                <h4>金運招福</h4>
+                            </div>
+                            <div class="mini-feature">
+                                <span class="mini-icon">🛡️</span>
+                                <h4>家内安全</h4>
+                            </div>
+                        </div>
+
+                        <div class="mascot-card">
+                            <div class="mascot-img-wrap">
+                                <img src="assets/shrine_turtle.png" alt="かめきち">
+                            </div>
+                            <div class="mascot-info">
+                                <strong>御神獣 かめきち</strong>
+                                <p>甲羅に小さな小判をのせた、境内の人気者。なでると長生きすると言われています。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: DICTIONARY (境内亀図鑑) -->
+            <section class="view-panel" id="view-turtles">
+                <div class="view-scroll-content">
+                    <div class="view-header-title">
+                        <h2>境内亀図鑑</h2>
+                        <p>境内の池や庭で見つけられる亀たちです。タップしてご利益や性格を見られます。</p>
+                    </div>
+                    
+                    <div class="kikko-flex-grid">
+                        <div class="kikko-item" data-turtle="kamekichi">
+                            <div class="kikko-item-inner">
+                                <span class="t-emoji">🐢</span>
+                                <h3>かめきち</h3>
+                                <span class="t-badge">家内安全</span>
+                            </div>
+                        </div>
+                        <div class="kikko-item" data-turtle="zenigame">
+                            <div class="kikko-item-inner">
+                                <span class="t-emoji">🪙</span>
+                                <h3>小判</h3>
+                                <span class="t-badge">金運上昇</span>
+                            </div>
+                        </div>
+                        <div class="kikko-item" data-turtle="umigame">
+                            <div class="kikko-item-inner">
+                                <span class="t-emoji">🌊</span>
+                                <h3>海音</h3>
+                                <span class="t-badge">旅行安全</span>
+                            </div>
+                        </div>
+                        <div class="kikko-item" data-turtle="zougame">
+                            <div class="kikko-item-inner">
+                                <span class="t-emoji">⛰️</span>
+                                <h3>大老</h3>
+                                <span class="t-badge">延命長寿</span>
+                            </div>
+                        </div>
+                        <div class="kikko-item" data-turtle="suppon">
+                            <div class="kikko-item-inner">
+                                <span class="t-emoji">⚡</span>
+                                <h3>雷電</h3>
+                                <span class="t-badge">勝負運</span>
+                            </div>
+                        </div>
+                        <div class="kikko-item" data-turtle="genbu">
+                            <div class="kikko-item-inner">
+                                <span class="t-emoji">✨</span>
+                                <h3>玄武王</h3>
+                                <span class="t-badge">厄除開運</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="turtle-modal" class="modal-mobile">
+                    <div class="modal-mobile-content">
+                        <button class="modal-close-icon" id="modal-close-btn">&times;</button>
+                        <div class="modal-mobile-body">
+                            <div class="modal-t-badge" id="modal-turtle-benefit">金運上昇</div>
+                            <h3 id="modal-turtle-name">小判</h3>
+                            <p class="modal-t-species" id="modal-turtle-species">ニホンイシガメ</p>
+                            <div class="modal-detail-box">
+                                <p><strong>性格:</strong> <span id="modal-turtle-personality">活発</span></p>
+                                <p><strong>好物:</strong> <span id="modal-turtle-likes">小魚</span></p>
+                            </div>
+                            <p class="modal-t-desc" id="modal-turtle-desc">説明文</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: PRAY (バーチャル参拝 - フリックお賽銭) -->
+            <section class="view-panel" id="view-pray">
+                <div class="view-scroll-content full-height-panel">
+                    <div class="pray-screen-box">
+                        <!-- Interative Flick Board -->
+                        <div class="altar-canvas" id="altar-interactive-board" style="background-image: linear-gradient(to bottom, rgba(8,28,21,0.2), rgba(8,28,21,0.8)), url('assets/shrine_main.png');">
+                            
+                            <!-- Bell Rope -->
+                            <div class="bell-assembly" id="suzu-rope">
+                                <div class="bell-mesh">🔔</div>
+                                <div class="bell-rope"></div>
+                            </div>
+                            
+                            <!-- Saisen Box -->
+                            <div class="saisen-chest" id="saisen-box">
+                                <div class="chest-slats"></div>
+                                <span class="chest-title">奉 納</span>
+                            </div>
+
+                            <!-- Target Area Indicator (Hidden but used for detection) -->
+                            <div class="coin-target" id="coin-target"></div>
+                            
+                            <div class="altar-overlay-text" id="prayer-instruction-text">
+                                コインを選択し、お賽銭箱に向かって指で上にフリック（シュッと投げる）してください！
+                            </div>
+
+                            <!-- Swipe indicator guide arrow -->
+                            <div class="flick-guide-line" id="flick-guide">
+                                <span class="flick-arrow-up">▲</span>
+                                <span class="flick-guide-text">フリックして投入</span>
+                            </div>
+                        </div>
+                        
+                        <div class="pray-ui-tray">
+                            <!-- Coins Selection -->
+                            <div class="coin-selection" id="saisen-coin-selector">
+                                <button class="coin-btn active-select" data-type="gold" data-value="5">
+                                    <svg viewBox="0 0 100 100" class="svg-coin">
+                                        <circle cx="50" cy="50" r="45" fill="url(#gold-coin-grad-f)"/>
+                                        <rect x="35" y="35" width="30" height="30" rx="5" fill="none" stroke="#5c3d2e" stroke-width="6"/>
+                                    </svg>
+                                    <span>金運 (5両)</span>
+                                </button>
+                                <button class="coin-btn" data-type="silver" data-value="100">
+                                    <svg viewBox="0 0 100 100" class="svg-coin">
+                                        <circle cx="50" cy="50" r="45" fill="url(#silver-coin-grad-f)"/>
+                                        <circle cx="50" cy="50" r="15" fill="#081c15" />
+                                    </svg>
+                                    <span>厄除 (100両)</span>
+                                </button>
+                                <button class="coin-btn" data-type="bronze" data-value="10">
+                                    <svg viewBox="0 0 100 100" class="svg-coin">
+                                        <circle cx="50" cy="50" r="45" fill="url(#bronze-coin-grad-f)"/>
+                                        <line x1="50" y1="20" x2="50" y2="80" stroke="#4a2810" stroke-width="8"/>
+                                        <line x1="20" y1="50" x2="80" y2="50" stroke="#4a2810" stroke-width="8"/>
+                                    </svg>
+                                    <span>長寿 (10両)</span>
+                                </button>
+                            </div>
+
+                            <div class="pray-action-buttons">
+                                <button class="btn btn-gold btn-full" id="btn-ring-bell" disabled>1. 本坪鈴を鳴らす</button>
+                                <button class="btn btn-gold btn-full" id="btn-pray-bow" disabled>2. 二礼・二拍手・一礼</button>
+                                <button class="btn btn-outline btn-full" id="btn-reset-prayer">最初からお参りする</button>
+                            </div>
+                        </div>
+
+                        <!-- Gradients definition for SVG -->
+                        <svg width="0" height="0" style="position: absolute;">
+                            <defs>
+                                <linearGradient id="gold-coin-grad-f" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffe259" />
+                                    <stop offset="100%" stop-color="#ffa751" />
+                                </linearGradient>
+                                <linearGradient id="silver-coin-grad-f" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#e0e0e0" />
+                                    <stop offset="100%" stop-color="#9e9e9e" />
+                                </linearGradient>
+                                <linearGradient id="bronze-coin-grad-f" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ca8a04" />
+                                    <stop offset="100%" stop-color="#78350f" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: OMIKUJI (亀みくじ - 加速度センサー対応) -->
+            <section class="view-panel" id="view-omikuji">
+                <div class="view-scroll-content">
+                    <div class="view-header-title">
+                        <h2>亀みくじ</h2>
+                        <p>おみくじ箱をタップするか、**スマホをシャカシャカ振って**運勢を引き出しましょう！</p>
+                    </div>
+
+                    <div class="omikuji-panel-body">
+                        <!-- Shaking Box -->
+                        <div class="omikuji-shake-box" id="omikuji-box-trigger">
+                            <div class="kikko-shaker">
+                                <div class="shaker-top">🐢</div>
+                                <div class="shaker-text">スマホを振る<br>または<br>【タップ】</div>
+                                <div class="shaker-hint" id="shake-progress-text">振ってね！</div>
+                            </div>
+                        </div>
+
+                        <!-- Result Display -->
+                        <div class="omikuji-result-card" id="omikuji-result-box" style="display: none;">
+                            <div class="omikuji-paper">
+                                <div class="paper-header">
+                                    <span class="shrine-seal-red">亀亀神社</span>
+                                    <h3 class="paper-rank" id="result-rank">大吉</h3>
+                                </div>
+                                <div class="paper-body">
+                                    <h4 id="result-turtle-name">今日の開運亀: 金運小判</h4>
+                                    <p id="result-turtle-desc">非常に良い状態です。</p>
+                                    
+                                    <div class="paper-details">
+                                        <p><strong>願望:</strong> <span id="result-negai">一歩ずつ成就す</span></p>
+                                        <p><strong>健康:</strong> <span id="result-kenko">万年長寿なり</span></p>
+                                        <p><strong>待人:</strong> <span id="result-machibito">遅れてやってくる</span></p>
+                                        <p><strong>吉亀のお告げ:</strong> <span id="result-advice">焦るなかれ。</span></p>
+                                    </div>
+                                </div>
+                                <div class="paper-buttons">
+                                    <button class="btn btn-gold btn-full" id="btn-generate-wallpaper">📱 開運壁紙（御朱印）を生成</button>
+                                    <button class="btn btn-outline btn-full" id="btn-retry-omikuji">もう一度引く</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wallpaper generation modal -->
+                <div class="modal-mobile" id="wallpaper-modal">
+                    <div class="modal-mobile-content wallpaper-content">
+                        <button class="modal-close-icon" id="wallpaper-close-btn">&times;</button>
+                        <h3 class="modal-wallpaper-title">スマホ用開運壁紙</h3>
+                        <p class="modal-wallpaper-subtitle">画像を長押し、または下のボタンから保存してください。</p>
+                        <div class="wallpaper-preview-area">
+                            <img id="wallpaper-img-preview" alt="開運壁紙プレビュー" class="wallpaper-img">
+                        </div>
+                        <a id="btn-download-wallpaper" class="btn btn-gold btn-full" download="kamekame_wallpaper.png">壁紙をダウンロードする</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 5: POND (神池の楽園 - ジャイロ・ショップ機能) -->
+            <section class="view-panel" id="view-pond">
+                <div class="pond-app-container">
+                    
+                    <!-- Top control bar inside pond -->
+                    <div class="pond-header-controls">
+                        <div class="pond-stat-badge">🐢 <span id="pond-turtle-count">0</span>匹</div>
+                        <div class="pond-stat-badge">🍁 <span id="pond-food-count">0</span>個</div>
+                        <button class="btn-small" id="btn-add-turtle">亀召喚 🐢</button>
+                        <!-- Shop button -->
+                        <button class="btn-small" id="btn-open-shop">🛍️ きせかえ</button>
+                        <button class="btn-small btn-time-toggle" id="btn-time-toggle" data-time="day">☀️ 昼</button>
+                    </div>
+
+                    <!-- Interactive Area -->
+                    <div class="pond-viewport" id="pond-interactive-area">
+                        <div class="pond-bubble-instructions">水面をタップしてエサやり！</div>
+                        
+                        <!-- Firework/Confetti Canvas for Golden Genbu -->
+                        <canvas id="pond-effect-canvas" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index: 6;"></canvas>
+                    </div>
+
+                    <!-- Bottom tray for selecting food types -->
+                    <div class="pond-footer-tray">
+                        <div class="food-selector">
+                            <button class="food-btn active" id="btn-food-normal" data-cost="0">
+                                <span class="food-emoji">🍁</span>
+                                <div class="food-info">
+                                    <span class="food-name">もみじ</span>
+                                    <span class="food-cost">無料</span>
+                                </div>
+                            </button>
+                            <button class="food-btn" id="btn-food-premium" data-cost="5">
+                                <span class="food-emoji">🦐</span>
+                                <div class="food-info">
+                                    <span class="food-name">高級小エビ</span>
+                                    <span class="food-cost">5両</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dressing / Decoration Shop Modal -->
+                <div class="modal-mobile" id="shop-modal">
+                    <div class="modal-mobile-content">
+                        <button class="modal-close-icon" id="shop-close-btn">&times;</button>
+                        <div class="modal-mobile-body">
+                            <h3 style="color: var(--color-accent); font-size: 1.5rem; margin-bottom: 0.5rem;">🐢 亀のきせかえ屋 🛍️</h3>
+                            <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1.5rem;">お恵みコインでアクセサリーを購入し、装備させましょう！池のすべての亀に反映されます。</p>
+                            
+                            <div class="shop-grid">
+                                <!-- Accessory Item 1 -->
+                                <div class="shop-item" data-acc="hat" data-price="10">
+                                    <div class="shop-item-preview">🏮</div>
+                                    <div class="shop-item-name">お祭りハチマキ</div>
+                                    <button class="btn-shop-action btn-small" id="btn-shop-hat">10両で購入</button>
+                                </div>
+
+                                <!-- Accessory Item 2 -->
+                                <div class="shop-item" data-acc="mikan" data-price="30">
+                                    <div class="shop-item-preview">🍊</div>
+                                    <div class="shop-item-name">のっかりミカン</div>
+                                    <button class="btn-shop-action btn-small" id="btn-shop-mikan">30両で購入</button>
+                                </div>
+
+                                <!-- Accessory Item 3 -->
+                                <div class="shop-item" data-acc="torii" data-price="50">
+                                    <div class="shop-item-preview">⛩️</div>
+                                    <div class="shop-item-name">ちっちゃな鳥居</div>
+                                    <button class="btn-shop-action btn-small" id="btn-shop-torii">50両で購入</button>
+                                </div>
+
+                                <!-- Accessory Item 4 -->
+                                <div class="shop-item" data-acc="crown" data-price="100">
+                                    <div class="shop-item-preview">👑</div>
+                                    <div class="shop-item-name">黄金の王冠</div>
+                                    <button class="btn-shop-action btn-small" id="btn-shop-crown">100両で購入</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Sensor permission overlay dialog for iOS/Android when requested -->
+    <div id="sensor-permission-modal" class="modal-mobile" style="display: none; justify-content: center; align-items: center; background-color: rgba(8, 28, 21, 0.95);">
+        <div class="modal-mobile-content" style="border-radius: 20px; width: 90%; max-height: fit-content; text-align: center; background-color: var(--color-primary-dark); color: var(--color-text-light); border-color: var(--color-accent); padding: 2rem;">
+            <span style="font-size: 3rem;">📱</span>
+            <h3 style="color: var(--color-accent); margin-top: 1rem;">センサー有効化のお願い</h3>
+            <p style="font-size: 0.9rem; line-height: 1.6; margin: 1rem 0; opacity: 0.8;">
+                iOS 13以降などのSafariで「スマホを振るおみくじ」や「傾けるジャイロ神池」を体験するためには、スマートフォンの動作センサーの許可が必要です。<br>
+                下のボタンを押して、システムダイアログの「許可」を選択してください。
+            </p>
+            <button class="btn btn-gold btn-full" id="btn-sensor-permit-trigger">センサーを許可する</button>
+            <button class="btn btn-outline btn-full" id="btn-sensor-permit-cancel" style="margin-top: 0.5rem; color: #fff; border-color: #fff;">キャンセル（センサーなし）</button>
+        </div>
+    </div>
+
+    <!-- Bottom Tab Navigation Bar -->
+    <nav class="bottom-tab-bar">
+        <button class="tab-item active" data-target="view-about">
+            <span class="tab-icon">⛩️</span>
+            <span class="tab-label">ご由緒</span>
+        </button>
+        <button class="tab-item" data-target="view-turtles">
+            <span class="tab-icon">📖</span>
+            <span class="tab-label">境内図鑑</span>
+        </button>
+        <button class="tab-item" data-target="view-pray">
+            <span class="tab-icon">🪙</span>
+            <span class="tab-label">参拝</span>
+        </button>
+        <button class="tab-item" data-target="view-omikuji">
+            <span class="tab-icon">🔮</span>
+            <span class="tab-label">おみくじ</span>
+        </button>
+        <button class="tab-item" data-target="view-pond">
+            <span class="tab-icon">🏞️</span>
+            <span class="tab-label">神池</span>
+        </button>
+    </nav>
+
+    <!-- JS -->
+    <script src="app.js"></script>
+</body>
+</html>

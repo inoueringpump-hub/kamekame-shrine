@@ -1,0 +1,1434 @@
+/* ==========================================================================
+   亀亀神社 (KameKame Shrine) - Mobile-First Specialized Stylesheet
+   Design Paradigm: Native Mobile App Simulation (100vh, Tab Bar, Slider SPA)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. System Design Tokens
+   -------------------------------------------------------------------------- */
+:root {
+    --color-primary: #1b4332;
+    --color-primary-light: #2d6a4f;
+    --color-primary-dark: #081c15;
+    
+    --color-accent: #d4af37;
+    --color-accent-light: #f3e9c5;
+    --color-accent-hover: #ffd700;
+    
+    --color-bg-light: #fbf9f1;
+    --color-bg-sand: #f4f1de;
+    
+    --color-text-dark: #2b2d42;
+    --color-text-light: #f8f9fa;
+    --color-text-muted: #8d99ae;
+    
+    /* Pond Colors per Time Period */
+    --color-pond-day: #a8dadc;
+    --color-pond-sunset: #e5989b;
+    --color-pond-night: #1b263b;
+
+    --font-serif: 'Noto Serif JP', serif;
+    --font-sans: 'Zen Kaku Gothic New', sans-serif;
+    
+    --header-height: 60px;
+    --tabbar-height: 70px;
+    
+    --shadow-premium: 0 4px 15px rgba(0, 0, 0, 0.12);
+    --kikko-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 L56 16.16 L56 48.5 L28 64.66 L0 48.5 L0 16.16 Z M28 97 L56 80.84 L56 48.5 L28 32.34 L0 48.5 L0 80.84 Z' fill='none' stroke='%23d4af37' stroke-width='0.5' stroke-opacity='0.12'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset & Mobile Container
+   -------------------------------------------------------------------------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: var(--color-primary-dark);
+    color: var(--color-text-dark);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   3. App Shell Layout (Header, Views Slider, Tab Bar)
+   -------------------------------------------------------------------------- */
+.app-header {
+    height: var(--header-height);
+    width: 100%;
+    background-color: var(--color-primary);
+    border-bottom: 2px solid var(--color-accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 1rem;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.header-turtle-emoji {
+    font-size: 1.5rem;
+    animation: bounceSlow 3s infinite;
+}
+
+.header-logo h1 {
+    font-size: 1.25rem;
+    color: var(--color-text-light);
+    letter-spacing: 0.1em;
+}
+
+.header-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Sensor Activator Button style */
+.btn-sensor-enable {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--color-text-light);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    padding: 0.25rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: var(--transition-quick);
+}
+
+.btn-sensor-enable.enabled {
+    background-color: #2e7d32;
+    border-color: #4caf50;
+    color: #fff;
+    box-shadow: 0 0 5px #4caf50;
+}
+
+.status-item {
+    background-color: rgba(0, 0, 0, 0.3);
+    color: var(--color-text-light);
+    padding: 0.25rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    font-weight: 500;
+}
+
+.icon-coin-small {
+    animation: spinCoin 4s linear infinite;
+}
+
+.title-badge {
+    color: var(--color-accent) !important;
+    font-size: 0.75rem !important;
+    font-family: var(--font-serif);
+    font-weight: 700;
+}
+
+/* Bottom Tab Navigation Bar */
+.bottom-tab-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--tabbar-height);
+    background-color: rgba(27, 67, 50, 0.98);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(212, 175, 55, 0.3);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab-item {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: var(--transition-quick);
+    width: 20%;
+    padding: 0.3rem 0;
+}
+
+.tab-icon {
+    font-size: 1.6rem;
+    margin-bottom: 0.2rem;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.tab-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+}
+
+.tab-item.active {
+    color: var(--color-accent);
+}
+
+.tab-item.active .tab-icon {
+    transform: scale(1.2) translateY(-2px);
+    filter: drop-shadow(0 0 5px var(--color-accent));
+}
+
+.tab-item:active {
+    transform: scale(0.95);
+}
+
+/* Views Wrapper & Slider */
+.views-wrapper {
+    position: absolute;
+    top: var(--header-height);
+    bottom: var(--tabbar-height);
+    width: 100%;
+    overflow: hidden;
+}
+
+.views-slider {
+    display: flex;
+    width: 500%;
+    height: 100%;
+    transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.view-panel {
+    width: 20%;
+    height: 100%;
+    background-color: var(--color-bg-light);
+    position: relative;
+    overflow: hidden;
+}
+
+.view-scroll-content {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.full-height-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.content-padding {
+    padding: 1.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   4. Component Styles (Cards, Buttons, Lists)
+   -------------------------------------------------------------------------- */
+.card-japanese {
+    background-color: #ffffff;
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-premium);
+    position: relative;
+    background-image: var(--kikko-pattern);
+    background-size: 28px 48px;
+}
+
+.card-japanese h3 {
+    font-size: 1.3rem;
+    color: var(--color-primary);
+    margin-bottom: 0.8rem;
+    border-bottom: 2px solid var(--color-accent);
+    padding-bottom: 0.4rem;
+    display: inline-block;
+}
+
+.card-japanese p {
+    color: var(--color-text-dark);
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+.mascot-card {
+    display: flex;
+    background-color: var(--color-bg-sand);
+    border: 2px dashed rgba(212, 175, 55, 0.4);
+    border-radius: 16px;
+    padding: 1.2rem;
+    gap: 1.2rem;
+    align-items: center;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.mascot-img-wrap {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    padding: 0.3rem;
+    border: 2px solid var(--color-accent);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: var(--shadow-premium);
+}
+
+.mascot-img-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    animation: slowBob 4s ease-in-out infinite;
+}
+
+.mascot-info strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    color: var(--color-primary);
+    margin-bottom: 0.3rem;
+}
+
+.mascot-info p {
+    font-size: 0.85rem;
+    color: var(--color-text-dark);
+    line-height: 1.5;
+}
+
+.view-header-title {
+    padding: 2rem 1.5rem 1rem 1.5rem;
+    text-align: center;
+    background-color: #ffffff;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    margin-bottom: 1.5rem;
+}
+
+.view-header-title h2 {
+    font-size: 1.8rem;
+    color: var(--color-primary);
+    letter-spacing: 0.1em;
+}
+
+.view-header-title p {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-top: 0.4rem;
+}
+
+.btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.85rem 1.8rem;
+    border-radius: 30px;
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.btn-full {
+    width: 100%;
+}
+
+.btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn-gold {
+    background-color: var(--color-accent);
+    color: var(--color-primary-dark);
+    border: 1px solid var(--color-accent);
+}
+
+.btn-gold:active:not(:disabled) {
+    background-color: var(--color-accent-hover);
+}
+
+.btn-outline {
+    background-color: transparent;
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+}
+
+.btn-small {
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+    border-radius: 20px;
+    background-color: var(--color-primary);
+    color: var(--color-text-light);
+    border: 1px solid var(--color-accent);
+    font-weight: 500;
+}
+
+.badge-gallery {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.mini-feature {
+    flex: 1;
+    background-color: #ffffff;
+    border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 12px;
+    padding: 0.8rem;
+    text-align: center;
+    box-shadow: var(--shadow-premium);
+}
+
+.mini-icon {
+    font-size: 1.8rem;
+    display: block;
+    margin-bottom: 0.3rem;
+}
+
+.mini-feature h4 {
+    font-size: 0.85rem;
+    color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   5. View Specific Styles
+   -------------------------------------------------------------------------- */
+
+/* --- VIEW 1: HOME/ABOUT --- */
+.hero-card {
+    height: 180px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-overlay {
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.5rem;
+}
+
+.hero-inner {
+    color: var(--color-text-light);
+}
+
+.shrine-badge {
+    background-color: var(--color-accent);
+    color: var(--color-primary-dark);
+    padding: 0.2rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 10px;
+    display: inline-block;
+    margin-bottom: 0.5rem;
+}
+
+.hero-inner h2 {
+    font-size: 1.8rem;
+    letter-spacing: 0.1em;
+}
+
+.shrine-desc {
+    font-size: 0.85rem;
+    color: var(--color-accent-light);
+}
+
+/* --- VIEW 2: DICTIONARY --- */
+.kikko-flex-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    padding: 0 1.2rem 2rem 1.2rem;
+    justify-content: center;
+}
+
+.kikko-item {
+    width: calc(50% - 0.6rem);
+    height: 130px;
+    background-color: var(--color-primary-dark);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.2s;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.kikko-item:active {
+    transform: scale(0.95);
+}
+
+.kikko-item-inner {
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    background-color: var(--color-primary);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: var(--color-text-light);
+    padding: 1rem;
+    text-align: center;
+}
+
+.t-emoji {
+    font-size: 2.2rem;
+    margin-bottom: 0.2rem;
+}
+
+.kikko-item h3 {
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+    color: var(--color-text-light);
+}
+
+.t-badge {
+    background-color: var(--color-accent);
+    color: var(--color-primary-dark);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.1rem 0.5rem;
+    border-radius: 10px;
+}
+
+/* Mobile Slide-Up Modal */
+.modal-mobile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(8, 28, 21, 0.7);
+    backdrop-filter: blur(5px);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.modal-mobile.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-mobile-content {
+    width: 100%;
+    background-color: var(--color-bg-light);
+    border-top: 3px solid var(--color-accent);
+    border-radius: 24px 24px 0 0;
+    padding: 2rem;
+    box-shadow: 0 -5px 25px rgba(0,0,0,0.3);
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    max-height: 80%;
+    overflow-y: auto;
+}
+
+.modal-mobile.active .modal-mobile-content {
+    transform: translateY(0);
+}
+
+.modal-close-icon {
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    font-size: 2rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-primary);
+}
+
+.modal-mobile-body {
+    text-align: center;
+    padding-top: 1rem;
+}
+
+.modal-t-badge {
+    background-color: var(--color-accent);
+    color: var(--color-primary-dark);
+    font-weight: 700;
+    padding: 0.3rem 1.2rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    display: inline-block;
+    margin-bottom: 0.8rem;
+}
+
+.modal-mobile-body h3 {
+    font-size: 1.6rem;
+    color: var(--color-primary);
+}
+
+.modal-t-species {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-bottom: 1rem;
+}
+
+.modal-detail-box {
+    background-color: var(--color-bg-sand);
+    padding: 0.8rem;
+    border-radius: 12px;
+    margin-bottom: 1.2rem;
+    font-size: 0.85rem;
+}
+
+.modal-detail-box p {
+    margin-bottom: 0.3rem;
+}
+
+.modal-t-desc {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--color-text-dark);
+}
+
+/* --- VIEW 3: PRAY (バーチャル参拝 - フリック対応) --- */
+.pray-screen-box {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    height: 100%;
+}
+
+.altar-canvas {
+    flex: 1;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 -20px 20px rgba(0, 0, 0, 0.4);
+    touch-action: none; /* Block default scroll for drag/flick actions */
+}
+
+/* Bell Rope */
+.bell-assembly {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 10;
+    transform-origin: top center;
+    cursor: pointer;
+}
+
+.bell-assembly.ringing {
+    animation: bellSwing 1.2s ease-in-out infinite;
+}
+
+.bell-mesh {
+    font-size: 3rem;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+}
+
+.bell-rope {
+    width: 10px;
+    height: 130px;
+    background: repeating-linear-gradient(
+        45deg,
+        #f4f1de,
+        #f4f1de 8px,
+        #e63946 8px,
+        #e63946 16px
+    );
+    border-radius: 5px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+}
+
+/* Saisen Chest */
+.saisen-chest {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 70px;
+    background-color: #5c3d2e;
+    border: 2px solid #3d251e;
+    border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.saisen-chest.highlight {
+    transform: translateX(-50%) scale(1.05);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 15px var(--color-accent);
+}
+
+.chest-slats {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background-color: #3d251e;
+}
+
+.chest-title {
+    color: var(--color-accent-light);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    pointer-events: none;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+}
+
+.coin-target {
+    position: absolute;
+    bottom: 45px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+}
+
+.altar-overlay-text {
+    position: absolute;
+    top: 50%;
+    left: 5%;
+    right: 5%;
+    background-color: rgba(8, 28, 21, 0.85);
+    color: var(--color-accent-light);
+    padding: 0.6rem 1.2rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    text-align: center;
+    border: 1px solid var(--color-accent);
+    pointer-events: none;
+    z-index: 8;
+}
+
+/* Flick Guideline UI */
+.flick-guide-line {
+    position: absolute;
+    bottom: 6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0.4;
+    animation: fadePulse 2s infinite;
+}
+
+.flick-arrow-up {
+    font-size: 1.5rem;
+    color: var(--color-accent);
+    animation: floatUpMini 1.2s infinite;
+}
+
+.flick-guide-text {
+    font-size: 0.75rem;
+    color: var(--color-accent-light);
+    font-family: var(--font-serif);
+    margin-top: 0.2rem;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+@keyframes floatUpMini {
+    0% { transform: translateY(5px); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-10px); opacity: 0; }
+}
+
+/* Interactive Coins selection & active indicator */
+.pray-ui-tray {
+    background-color: var(--color-primary);
+    padding: 0.8rem;
+    border-top: 2px solid var(--color-accent);
+}
+
+.coin-selection {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 0.8rem;
+}
+
+.coin-btn {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: var(--transition-quick);
+}
+
+.coin-btn.active-select {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.coin-btn.active-select .svg-coin {
+    filter: drop-shadow(0 0 8px var(--color-accent));
+}
+
+.svg-coin {
+    width: 46px;
+    height: 46px;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.3));
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.coin-btn span {
+    color: var(--color-text-light);
+    font-size: 0.75rem;
+    margin-top: 0.3rem;
+}
+
+.pray-action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* Thrown Coin Particle */
+.thrown-coin-particle {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    z-index: 100;
+    pointer-events: none;
+    transform-origin: center center;
+}
+
+.thrown-coin-particle svg {
+    width: 100%;
+    height: 100%;
+}
+
+@keyframes bellSwing {
+    0%, 100% { transform: translateX(-50%) rotate(0deg); }
+    25% { transform: translateX(-50%) rotate(10deg); }
+    75% { transform: translateX(-50%) rotate(-10deg); }
+}
+
+/* --- VIEW 4: OMIKUJI (亀みくじ) --- */
+.omikuji-panel-body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 1.5rem;
+    min-height: 320px;
+}
+
+.omikuji-shake-box {
+    width: 170px;
+    height: 190px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.kikko-shaker {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-primary);
+    border: 3px solid var(--color-accent);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: var(--shadow-premium);
+    transition: transform 0.2s;
+}
+
+.shaker-top {
+    font-size: 2.2rem;
+    margin-bottom: 0.3rem;
+    animation: slowBob 3s infinite;
+}
+
+.shaker-text {
+    color: var(--color-accent-light);
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.4;
+    margin-bottom: 0.4rem;
+}
+
+.shaker-hint {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: var(--color-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.6rem;
+    border-radius: 10px;
+}
+
+.omikuji-shake-box.shake-anim {
+    animation: shakeVibrate 0.15s infinite alternate;
+}
+
+@keyframes shakeVibrate {
+    0% { transform: translate(3px, 2px) rotate(5deg) scale(1.05); }
+    100% { transform: translate(-3px, -2px) rotate(-5deg) scale(1.05); }
+}
+
+.omikuji-result-card {
+    width: 100%;
+    animation: scaleInPaper 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes scaleInPaper {
+    0% { opacity: 0; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+.omikuji-paper {
+    background-color: #fffef5;
+    border: 2px solid #5a4b3d;
+    border-radius: 6px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-premium);
+    position: relative;
+}
+
+.paper-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.shrine-seal-red {
+    border: 2px solid #e63946;
+    color: #e63946;
+    padding: 0.1rem 0.5rem;
+    font-weight: 700;
+    font-family: var(--font-serif);
+    font-size: 0.75rem;
+    border-radius: 3px;
+    transform: rotate(-5deg);
+}
+
+.paper-rank {
+    font-size: 2.2rem;
+    color: #e63946;
+    letter-spacing: 0.1em;
+}
+
+.paper-body h4 {
+    font-size: 1.1rem;
+    color: var(--color-primary);
+    margin-bottom: 0.5rem;
+}
+
+.paper-body p {
+    font-size: 0.85rem;
+    color: var(--color-text-dark);
+    margin-bottom: 1rem;
+}
+
+.paper-details {
+    font-size: 0.85rem;
+    border-top: 1px dashed rgba(90, 75, 61, 0.4);
+    padding-top: 1rem;
+}
+
+.paper-details p {
+    margin-bottom: 0.4rem;
+}
+
+.paper-details strong {
+    color: #5a4b3d;
+    margin-right: 0.4rem;
+}
+
+.paper-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+/* Wallpaper Popup */
+.wallpaper-content {
+    background-color: var(--color-primary-dark) !important;
+    border-top: 3px solid var(--color-accent) !important;
+    color: var(--color-text-light);
+    max-height: 90% !important;
+}
+
+.modal-wallpaper-title {
+    font-size: 1.4rem;
+    color: var(--color-accent);
+    text-align: center;
+}
+
+.modal-wallpaper-subtitle {
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+    opacity: 0.7;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.wallpaper-preview-area {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.wallpaper-img {
+    height: 300px;
+    border: 2px solid var(--color-accent);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    background-color: #fffdf5;
+}
+
+/* --- VIEW 5: POND (神池の楽園) --- */
+.pond-app-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.pond-header-controls {
+    height: 50px;
+    width: 100%;
+    background-color: rgba(8, 28, 21, 0.8);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 0.5rem;
+    z-index: 10;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.pond-stat-badge {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: var(--color-text-light);
+    padding: 0.25rem 0.6rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.btn-time-toggle {
+    min-width: 60px;
+}
+
+/* Pond Viewport with Custom Gyro displacement */
+.pond-viewport {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    /* Soft shifting gradients based on CSS variables mapped to tilt */
+    background-position: calc(50% + var(--tilt-x, 0px)) calc(50% + var(--tilt-y, 0px));
+    transition: background-color 1.0s ease, background-position 0.1s ease-out;
+}
+
+.pond-viewport.time-day {
+    background-color: var(--color-pond-day);
+    background-image: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4) 0%, transparent 60%);
+}
+.pond-viewport.time-sunset {
+    background-color: var(--color-pond-sunset);
+    background-image: radial-gradient(circle at 30% 30%, rgba(254,217,155,0.4) 0%, transparent 60%);
+}
+.pond-viewport.time-night {
+    background-color: var(--color-pond-night);
+    background-image: radial-gradient(circle at 30% 30%, rgba(100,149,237,0.15) 0%, transparent 60%);
+}
+
+.pond-bubble-instructions {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(0, 0, 0, 0.2);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    pointer-events: none;
+    letter-spacing: 0.1em;
+    font-size: 1rem;
+    animation: fadePulse 3s infinite;
+}
+
+.time-night .pond-bubble-instructions {
+    color: rgba(255, 255, 255, 0.15);
+}
+
+.time-night .pond-turtle svg {
+    filter: drop-shadow(0 0 8px rgba(0, 250, 154, 0.6));
+}
+
+/* Fireflies */
+.firefly {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background-color: rgba(212, 175, 55, 0.8);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--color-accent);
+    pointer-events: none;
+    animation: floatUpFirefly 4s linear infinite;
+}
+
+@keyframes floatUpFirefly {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    20% { opacity: 0.8; }
+    80% { opacity: 0.8; }
+    100% { transform: translateY(-260px) translateX(var(--fx)); opacity: 0; }
+}
+
+/* Food node */
+.pond-food-node {
+    position: absolute;
+    font-size: 1.5rem;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* Ripple */
+.pond-ripple {
+    position: absolute;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: ripplePulse 1.0s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes ripplePulse {
+    0% { width: 0; height: 0; opacity: 1; border-color: rgba(255,255,255,0.7); }
+    100% { width: 80px; height: 80px; opacity: 0; border-color: rgba(212,175,55,0); }
+}
+
+.pond-coin-bonus {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    transform: translate(-50%, -50%);
+    z-index: 8;
+    cursor: pointer;
+    animation: floatGiftCoin 0.8s ease-out forwards;
+}
+
+@keyframes floatGiftCoin {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    20% { transform: translate(-50%, -60px) scale(1.1); opacity: 1; }
+    60% { transform: translate(-50%, -50px) scale(1.0); opacity: 1; }
+    100% { transform: translate(-50%, -50px) scale(1.0); opacity: 1; }
+}
+
+.pond-turtle {
+    position: absolute;
+    transform-origin: center center;
+    cursor: pointer;
+    z-index: 3;
+    transition: width 0.3s, height 0.3s;
+    user-select: none;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.15));
+}
+
+.pond-turtle.hiding {
+    transform: scale(0.85);
+}
+
+.pond-turtle svg {
+    width: 100%;
+    height: 100%;
+    transition: var(--transition-smooth);
+}
+
+/* Turtle accessory mounting point */
+.turtle-accessory {
+    position: absolute;
+    font-size: 1.6rem;
+    pointer-events: none;
+    z-index: 10;
+    transform-origin: center center;
+    transition: var(--transition-quick);
+}
+
+/* Accessory mounting coordinate offsets on turtle */
+.acc-hat {
+    top: 0px;
+    left: 50%;
+    transform: translate(-50%, -30%) scale(0.7);
+}
+
+.acc-mikan {
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.7);
+}
+
+.acc-torii {
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.85);
+}
+
+.acc-crown {
+    top: -4px;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.65) rotate(-5deg);
+}
+
+/* Saturation progress bar */
+.turtle-satis-container {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 5px;
+    background-color: rgba(0,0,0,0.4);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.turtle-satis-bar {
+    width: 0%;
+    height: 100%;
+    background-color: #4caf50;
+    transition: width 0.3s ease;
+}
+
+.turtle-bubble {
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #ffffff;
+    color: var(--color-primary-dark);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--color-accent);
+    white-space: nowrap;
+    box-shadow: var(--shadow-premium);
+    animation: scaleInPaper 0.2s ease-out forwards;
+    z-index: 12;
+}
+
+.turtle-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 6px;
+    height: 6px;
+    background-color: #ffffff;
+    border-right: 1px solid var(--color-accent);
+    border-bottom: 1px solid var(--color-accent);
+}
+
+/* Pond Shop Modal & Shop Layout */
+.shop-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    padding: 0.5rem 0;
+}
+
+.shop-item {
+    background-color: #ffffff;
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 16px;
+    padding: 1rem;
+    text-align: center;
+    box-shadow: var(--shadow-premium);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    transition: var(--transition-quick);
+}
+
+.shop-item.equipped {
+    border-color: #4caf50;
+    box-shadow: 0 0 10px rgba(76, 175, 80, 0.25);
+}
+
+.shop-item-preview {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    animation: slowBob 4s infinite;
+}
+
+.shop-item-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-bottom: 0.6rem;
+}
+
+.btn-shop-action {
+    width: 100%;
+}
+
+.btn-shop-action.owned {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-primary-light);
+}
+
+.btn-shop-action.equipped {
+    background-color: #2e7d32;
+    border-color: #2e7d32;
+}
+
+/* Pond Footer Food Tray */
+.pond-footer-tray {
+    height: 70px;
+    width: 100%;
+    background-color: var(--color-primary-dark);
+    border-top: 1px solid rgba(212, 175, 55, 0.3);
+    display: flex;
+    align-items: center;
+    padding: 0 0.8rem;
+}
+
+.food-selector {
+    display: flex;
+    width: 100%;
+    gap: 0.8rem;
+}
+
+.food-btn {
+    flex: 1;
+    height: 50px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    color: var(--color-text-light);
+    display: flex;
+    align-items: center;
+    padding: 0 0.8rem;
+    gap: 0.6rem;
+    cursor: pointer;
+    transition: var(--transition-quick);
+}
+
+.food-btn.active {
+    background-color: rgba(212, 175, 55, 0.15);
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+.food-emoji {
+    font-size: 1.6rem;
+}
+
+.food-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.food-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.food-cost {
+    font-size: 0.7rem;
+    color: var(--color-accent);
+}
+
+/* --------------------------------------------------------------------------
+   6. Custom General Animations & Utilities
+   -------------------------------------------------------------------------- */
+@keyframes spinCoin {
+    0% { transform: rotateY(0); }
+    100% { transform: rotateY(360deg); }
+}
+
+@keyframes bounceSlow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+@keyframes slowBob {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.03); }
+}
+
+@keyframes fadePulse {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 0.6; }
+}
+
+.screen-bless-particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: gold;
+    border-radius: 50%;
+    box-shadow: 0 0 8px gold;
+    pointer-events: none;
+    z-index: 100;
+    animation: dropBless 1.5s ease-out forwards;
+}
+
+@keyframes dropBless {
+    0% { transform: translateY(-20px) rotate(0); opacity: 1; }
+    100% { transform: translateY(150px) rotate(360deg); opacity: 0; }
+}
